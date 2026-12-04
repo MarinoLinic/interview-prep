@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { BookOpen, Terminal, ToggleLeft, ToggleRight, Database, Code2, Globe, HelpCircle, GraduationCap, Braces } from 'lucide-react'
+import { lazy, Suspense, useState, useEffect } from 'react'
+import { BrainCircuit, Terminal, ToggleLeft, ToggleRight, Database, Code2, Globe, HelpCircle, GraduationCap, Braces } from 'lucide-react'
 import Flashcards from './components/Flashcards'
 import SqlSimulator from './components/SqlSimulator'
 import sqlFlashcards from './data/flashcards'
@@ -10,8 +10,11 @@ import revisionFlashcards from './data/revisionFlashcards'
 import pythonFlashcards from './data/pythonFlashcards'
 import './App.css'
 
+const AiData = lazy(() => import('./components/AiData'))
+
 const tabs = [
   { id: 'sql',       label: 'SQL & LINQ',     icon: Database,   isFlashcard: true },
+  { id: 'ai-data',   label: 'AI and Data',    icon: BrainCircuit, isFlashcard: true },
   { id: 'simulator', label: 'SQL Simulator',   icon: Terminal,   isFlashcard: false },
   { id: 'csharp',    label: 'C#',             icon: Code2,      isFlashcard: true },
   { id: 'dotnet',    label: '.NET',            icon: Globe,      isFlashcard: true },
@@ -32,14 +35,17 @@ function App() {
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (isFlashcardTab) {
+      if (isFlashcardTab && !e.defaultPrevented && !e.target.closest?.('input, textarea, select, [contenteditable="true"]')) {
         if (e.key === 'ArrowRight') {
           document.querySelector('[data-nav="next"]')?.click()
         } else if (e.key === 'ArrowLeft') {
           document.querySelector('[data-nav="prev"]')?.click()
-        } else if (e.key === ' ' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') {
-          e.preventDefault()
-          document.querySelector('[data-nav="flip"]')?.click()
+        } else if (e.key === ' ' && !e.target.closest?.('button, a, summary')) {
+          const flip = document.querySelector('[data-nav="flip"]')
+          if (flip) {
+            e.preventDefault()
+            flip.click()
+          }
         }
       }
     }
@@ -75,13 +81,14 @@ function App() {
           </div>
 
           {/* Tab buttons — scrollable on mobile */}
-          <div className="flex gap-1.5 overflow-x-auto pb-1 -mb-1 scrollbar-hide">
+          <nav aria-label="Study topics" className="flex gap-1.5 overflow-x-auto pb-1 -mb-1 scrollbar-hide">
             {tabs.map(t => {
               const Icon = t.icon
               return (
                 <button
                   key={t.id}
                   onClick={() => handleSetTab(t.id)}
+                  aria-pressed={tab === t.id}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors cursor-pointer whitespace-nowrap ${
                     tab === t.id
                       ? 'bg-indigo-600 text-white'
@@ -93,13 +100,18 @@ function App() {
                 </button>
               )
             })}
-          </div>
+          </nav>
         </div>
       </header>
 
       {/* Content */}
       <main className="py-6 sm:py-8">
         {tab === 'sql' && <Flashcards data={sqlFlashcards} syntaxMode={syntaxMode} storagePrefix="fc_sql" />}
+        {tab === 'ai-data' && (
+          <Suspense fallback={<p role="status" className="mx-auto max-w-4xl px-4 text-gray-300">Loading AI and Data…</p>}>
+            <AiData />
+          </Suspense>
+        )}
         {tab === 'simulator' && <SqlSimulator syntaxMode={syntaxMode} />}
         {tab === 'csharp' && <Flashcards data={csharpFlashcards} storagePrefix="fc_cs" />}
         {tab === 'dotnet' && <Flashcards data={dotnetFlashcards} storagePrefix="fc_net" />}

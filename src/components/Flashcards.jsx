@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { ChevronLeft, ChevronRight, RotateCcw, Eye, EyeOff, Shuffle, Copy, Check, BookOpen } from 'lucide-react';
 
-export default function Flashcards({ data = [], syntaxMode = 'sql', storagePrefix = 'fc' }) {
+export default function Flashcards({ data = [], syntaxMode = 'sql', storagePrefix = 'fc', showPriorityFilter = true }) {
   const flashcards = data;
   const categories = useMemo(() => ['All', ...new Set(flashcards.map(f => f.category))], [flashcards]);
   const priorityConfig = useMemo(() => ({
@@ -42,12 +42,14 @@ export default function Flashcards({ data = [], syntaxMode = 'sql', storagePrefi
     if (selectedCategory !== 'All') {
       base = base.filter(f => f.category === selectedCategory);
     }
-    base = base.filter(f => selectedPriorities.includes(f.priority));
+    if (showPriorityFilter) {
+      base = base.filter(f => selectedPriorities.includes(f.priority));
+    }
     if (shuffled && shuffleOrder.length > 0) {
       return shuffleOrder.map(i => base[i]).filter(Boolean);
     }
     return base;
-  }, [selectedCategory, selectedPriorities, shuffled, shuffleOrder]);
+  }, [flashcards, selectedCategory, selectedPriorities, showPriorityFilter, shuffled, shuffleOrder]);
 
   const card = filtered[currentIndex];
 
@@ -108,7 +110,7 @@ export default function Flashcards({ data = [], syntaxMode = 'sql', storagePrefi
   return (
     <div className="max-w-4xl mx-auto p-4">
       {/* Priority filter — most prominent */}
-      <div className="mb-4">
+      {showPriorityFilter && <div className="mb-4">
         <div className="flex flex-wrap items-center gap-2 mb-2">
           <span className="text-gray-400 text-sm font-medium">Show:</span>
           <button
@@ -155,7 +157,7 @@ export default function Flashcards({ data = [], syntaxMode = 'sql', storagePrefi
             return "";
           })()}
         </p>
-      </div>
+      </div>}
 
       {/* Category filter */}
       <div className="flex flex-wrap gap-2 mb-6">
@@ -163,6 +165,7 @@ export default function Flashcards({ data = [], syntaxMode = 'sql', storagePrefi
           <button
             key={cat}
             onClick={() => handleCategoryChange(cat)}
+            aria-pressed={selectedCategory === cat}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
               selectedCategory === cat
                 ? 'bg-indigo-600 text-white'
@@ -178,7 +181,9 @@ export default function Flashcards({ data = [], syntaxMode = 'sql', storagePrefi
       {!card && (
         <div className="text-center text-gray-400 py-16 bg-gray-800 rounded-xl border border-gray-700">
           <p className="text-lg mb-2">No cards match these filters.</p>
-          <p className="text-sm text-gray-500">Try selecting a broader priority above, or switching to "All" categories.</p>
+          <p className="text-sm text-gray-500">
+            {showPriorityFilter ? 'Try another priority or switch to All categories.' : 'Switch to All categories.'}
+          </p>
         </div>
       )}
 
@@ -196,9 +201,9 @@ export default function Flashcards({ data = [], syntaxMode = 'sql', storagePrefi
                 Card {currentIndex + 1} of {filtered.length}
               </span>
               <div className="flex items-center gap-2">
-                <span className={`text-xs px-2 py-0.5 rounded ${priorityBadge}`}>
+                {showPriorityFilter && <span className={`text-xs px-2 py-0.5 rounded ${priorityBadge}`}>
                   {card.priority}
-                </span>
+                </span>}
                 <span className="text-xs px-2 py-1 rounded bg-gray-700 text-gray-300">
                   {card.category}
                 </span>
@@ -221,7 +226,7 @@ export default function Flashcards({ data = [], syntaxMode = 'sql', storagePrefi
                 const codeColor = useLinq ? 'text-purple-300' : 'text-emerald-300';
                 const codeBg = useLinq ? 'bg-purple-950/50 border-purple-800/50' : 'bg-gray-900 border-gray-700';
                 return (
-                  <div className="mt-4 flex-1 animate-fade-in">
+                  <div className="mt-4 flex-1 animate-fade-in motion-reduce:animate-none">
                     {useLinq && (
                       <span className="inline-block text-xs px-2 py-0.5 mb-3 rounded bg-purple-900/60 text-purple-300 border border-purple-700/50">
                         LINQ / C#
@@ -294,37 +299,43 @@ export default function Flashcards({ data = [], syntaxMode = 'sql', storagePrefi
             <div className="flex items-center justify-between mt-6">
               <button
                 data-nav="prev"
+                aria-label="Previous card"
                 onClick={handlePrev}
-                className="flex items-center gap-1 px-3 sm:px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors cursor-pointer text-sm"
+                className="flex min-h-11 min-w-11 items-center justify-center gap-1 px-3 sm:px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors cursor-pointer text-sm"
               >
                 <ChevronLeft size={16} /> <span className="hidden sm:inline">Prev</span>
               </button>
               <div className="flex gap-1.5 sm:gap-2">
                 <button
                   data-nav="flip"
+                  aria-label={showAnswer ? 'Hide answer' : 'Show answer'}
+                  aria-expanded={showAnswer}
                   onClick={() => setShowAnswer(!showAnswer)}
-                  className="flex items-center gap-1 px-3 sm:px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors cursor-pointer text-sm"
+                  className="flex min-h-11 min-w-11 items-center justify-center gap-1 px-3 sm:px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors cursor-pointer text-sm"
                 >
                   {showAnswer ? <EyeOff size={16} /> : <Eye size={16} />}
                   <span className="hidden sm:inline">{showAnswer ? 'Hide' : 'Show'}</span>
                 </button>
                 <button
                   onClick={handleShuffle}
-                  className="flex items-center gap-1 px-3 sm:px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors cursor-pointer text-sm"
+                  aria-label="Shuffle cards"
+                  className="flex min-h-11 min-w-11 items-center justify-center gap-1 px-3 sm:px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors cursor-pointer text-sm"
                 >
                   <Shuffle size={16} /> <span className="hidden sm:inline">Shuffle</span>
                 </button>
                 <button
                   onClick={handleReset}
-                  className="flex items-center gap-1 px-3 sm:px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors cursor-pointer text-sm"
+                  aria-label="Reset deck"
+                  className="flex min-h-11 min-w-11 items-center justify-center gap-1 px-3 sm:px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors cursor-pointer text-sm"
                 >
                   <RotateCcw size={16} /> <span className="hidden sm:inline">Reset</span>
                 </button>
               </div>
               <button
                 data-nav="next"
+                aria-label="Next card"
                 onClick={handleNext}
-                className="flex items-center gap-1 px-3 sm:px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors cursor-pointer text-sm"
+                className="flex min-h-11 min-w-11 items-center justify-center gap-1 px-3 sm:px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors cursor-pointer text-sm"
               >
                 <span className="hidden sm:inline">Next</span> <ChevronRight size={16} />
               </button>

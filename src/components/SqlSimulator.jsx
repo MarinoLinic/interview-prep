@@ -1,13 +1,39 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { Play, RotateCcw, ChevronLeft, ChevronRight, Lightbulb, CheckCircle, XCircle, Database, Sparkles, BookOpen, Copy, Check } from 'lucide-react';
 import initSqlJs from 'sql.js';
 import challenges, { setupSQL } from '../data/challenges';
 import { convertLinqToSql } from '../utils/linqToSql';
 
-const categories = ['All', ...new Set(challenges.map(c => c.category))];
+const defaultDataset = {
+  challenges,
+  setupSQL,
+  schema: [
+    ['customers', 'id, name, email, city'],
+    ['orders', 'id, customer_id (FK), total, status'],
+    ['products', 'id, name, price, category'],
+    ['order_items', 'order_id, product_id (composite PK), quantity'],
+    ['enrollments', 'student_id, course_id, semester (composite PK), grade'],
+  ],
+};
 
-export default function SqlSimulator({ syntaxMode = 'sql' }) {
+function Schema({ tables }) {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 text-sm text-gray-300 mt-2">
+      {tables.map(([table, columns]) => (
+        <div key={table} className="bg-gray-900 rounded-lg p-2">
+          <span className="text-blue-400 font-medium">{table}</span>
+          <p className="text-gray-400 text-xs mt-1">{columns}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default function SqlSimulator({ syntaxMode = 'sql', dataset = defaultDataset }) {
+  const { challenges, setupSQL, schema } = dataset;
+  const categories = ['All', ...new Set(challenges.map(c => c.category))];
   const [db, setDb] = useState(null);
+  const [resetCount, setResetCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [query, setQuery] = useState('');
@@ -23,7 +49,6 @@ export default function SqlSimulator({ syntaxMode = 'sql' }) {
   const [completedChallenges, setCompletedChallenges] = useState(new Set());
   const [freeMode, setFreeMode] = useState(false);
   const [copied, setCopied] = useState(false);
-  const textareaRef = useRef(null);
 
   const handleCopy = (text) => {
     navigator.clipboard.writeText(text);
@@ -39,39 +64,41 @@ export default function SqlSimulator({ syntaxMode = 'sql' }) {
 
   // Initialize sql.js
   useEffect(() => {
+    let active = true;
+    let database;
+
     async function initDb() {
       try {
         const SQL = await initSqlJs({
           locateFile: () => '/sql-wasm.wasm'
         });
-        const database = new SQL.Database();
+        if (!active) return;
+        database = new SQL.Database();
         database.run(setupSQL);
         setDb(database);
         setLoading(false);
       } catch (err) {
-        setError(`Failed to load SQL engine: ${err.message}`);
-        setLoading(false);
+        if (active) {
+          setError(`Failed to load SQL engine: ${err.message}`);
+          setLoading(false);
+        }
       }
     }
     initDb();
-  }, []);
+    return () => {
+      active = false;
+      database?.close();
+    };
+  }, [setupSQL, resetCount]);
 
   // Reset DB
-  const resetDb = async () => {
-    if (db) db.close();
-    try {
-      const SQL = await initSqlJs({
-        locateFile: () => '/sql-wasm.wasm'
-      });
-      const database = new SQL.Database();
-      database.run(setupSQL);
-      setDb(database);
-      setResults(null);
-      setQueryError(null);
-      setPassed(false);
-    } catch (err) {
-      setError(`Failed to reset: ${err.message}`);
-    }
+  const resetDb = () => {
+    setLoading(true);
+    setError(null);
+    setResults(null);
+    setQueryError(null);
+    setPassed(false);
+    setResetCount(count => count + 1);
   };
 
   const runQuery = () => {
@@ -302,28 +329,7 @@ export default function SqlSimulator({ syntaxMode = 'sql' }) {
                 <summary className="text-gray-400 text-xs cursor-pointer hover:text-gray-300 select-none">
                   Available tables & columns
                 </summary>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 text-sm text-gray-300 mt-2">
-                  <div className="bg-gray-900 rounded-lg p-2">
-                    <span className="text-blue-400 font-medium text-xs">customers</span>
-                    <p className="text-gray-500 text-xs">id, name, email, city</p>
-                  </div>
-                  <div className="bg-gray-900 rounded-lg p-2">
-                    <span className="text-blue-400 font-medium text-xs">orders</span>
-                    <p className="text-gray-500 text-xs">id, customer_id (FK), total, status</p>
-                  </div>
-                  <div className="bg-gray-900 rounded-lg p-2">
-                    <span className="text-blue-400 font-medium text-xs">products</span>
-                    <p className="text-gray-500 text-xs">id, name, price, category</p>
-                  </div>
-                  <div className="bg-gray-900 rounded-lg p-2">
-                    <span className="text-blue-400 font-medium text-xs">order_items</span>
-                    <p className="text-gray-500 text-xs">order_id, product_id (PK), quantity</p>
-                  </div>
-                  <div className="bg-gray-900 rounded-lg p-2">
-                    <span className="text-blue-400 font-medium text-xs">enrollments</span>
-                    <p className="text-gray-500 text-xs">student_id, course_id, semester (PK), grade</p>
-                  </div>
-                </div>
+                <Schema tables={schema} />
               </details>
 
               {/* Navigation */}
@@ -350,28 +356,7 @@ export default function SqlSimulator({ syntaxMode = 'sql' }) {
       {freeMode && (
         <div className="bg-gray-800 border border-gray-700 rounded-xl p-4 mb-4">
           <h3 className="text-white font-medium mb-2">Available Tables</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 text-sm text-gray-300">
-            <div className="bg-gray-900 rounded-lg p-3">
-              <span className="text-blue-400 font-medium">customers</span>
-              <p className="text-gray-500 text-xs mt-1">id, name, email, city</p>
-            </div>
-            <div className="bg-gray-900 rounded-lg p-3">
-              <span className="text-blue-400 font-medium">orders</span>
-              <p className="text-gray-500 text-xs mt-1">id, customer_id (FK), total, status</p>
-            </div>
-            <div className="bg-gray-900 rounded-lg p-3">
-              <span className="text-blue-400 font-medium">products</span>
-              <p className="text-gray-500 text-xs mt-1">id, name, price, category</p>
-            </div>
-            <div className="bg-gray-900 rounded-lg p-3">
-              <span className="text-blue-400 font-medium">order_items</span>
-              <p className="text-gray-500 text-xs mt-1">order_id, product_id (composite PK), quantity</p>
-            </div>
-            <div className="bg-gray-900 rounded-lg p-3">
-              <span className="text-blue-400 font-medium">enrollments</span>
-              <p className="text-gray-500 text-xs mt-1">student_id, course_id, semester (composite PK), grade</p>
-            </div>
-          </div>
+          <Schema tables={schema} />
         </div>
       )}
 
@@ -421,7 +406,7 @@ export default function SqlSimulator({ syntaxMode = 'sql' }) {
           </span>
         </div>
         <textarea
-          ref={textareaRef}
+          aria-label="SQL query"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
@@ -436,10 +421,13 @@ export default function SqlSimulator({ syntaxMode = 'sql' }) {
           >
             <Play size={14} /> Run SQL
           </button>
-          {passed && (
-            <span className="flex items-center gap-1 text-green-400 text-sm font-medium">
+        {passed && (
+            <span role="status" className="flex items-center gap-1 text-green-400 text-sm font-medium">
               <CheckCircle size={16} /> Correct!
             </span>
+          )}
+          {results && !passed && !freeMode && challenge?.validateResult && (
+            <span role="status" className="text-amber-300 text-sm">Check the requested rows and columns.</span>
           )}
         </div>
       </div>
