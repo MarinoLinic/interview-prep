@@ -2,6 +2,10 @@ function card(category, question, answer, example, readMore) {
   return { category, question, answer, example, readMore };
 }
 
+function mockCard(question, answer, example, followUp) {
+  return { category: 'Mock round', question, answer, example, followUp };
+}
+
 export const interviewCards = [
   card('Python', 'Add two lists element by element. What should [2, 4, 6] and [1, 3, 5] produce?',
     'Pair the values at each position, add the pair, and append one sum to the result. For equal-length inputs, zip gives the pairs in order. The result is [3, 7, 11].',
@@ -231,4 +235,62 @@ FROM employees;`),
     'Describe the situation, the concrete feedback or defect, what you changed, and how you checked the result. Choose an example where you can explain the change in your own words.'),
   card('HR follow-up', 'Why apply now, and what role would you pursue afterward?',
     'Connect your current skills to one next step. For example, explain how you want to take a local Python pipeline through deployment with a team, then use that experience in a junior data engineering or development role.'),
+
+  mockCard('2 min. Walk me through one project. Which part did you build yourself, and what did you check before sharing it?',
+    'Describe who needed it, one input, what your code or decisions changed, and what the user sees. Identify a specific choice you made and one check you actually ran. If you used AI assistance, name the part it helped with and explain how you reviewed it.',
+    undefined,
+    'Follow-up: Show me one source or example and trace it through to the published result. What would you improve next? Choose one project you can actually open.'),
+  mockCard('4 min. From [4, 3, 4, 0, -2, -2, 3], return each even number once in its original order. Write a function and predict the result.',
+    'Keep an output list for order and a set of values already included. Visit each number once, add it only if it is even and unseen, and return [4, 0, -2]. An empty input returns an empty list.',
+    `def unique_evens(numbers):
+    seen = set()
+    result = []
+    for number in numbers:
+        if number % 2 == 0 and number not in seen:
+            seen.add(number)
+            result.append(number)
+    return result
+
+assert unique_evens([4, 3, 4, 0, -2, -2, 3]) == [4, 0, -2]
+assert unique_evens([]) == []
+assert unique_evens([1, 3]) == []`,
+    'Follow-up: Why keep both objects? The list preserves input order and a set gives expected constant-time membership checks. The loop takes expected O(n) time and O(n) space. Sorting the result would change the requested order.'),
+  mockCard('5 min. In the SQL lab, return id and salary for employees in department 1 or 2 who earn at least 55,000. Sort by id. What changes if you omit the parentheses around the OR?',
+    'Group the department choices before combining them with the salary threshold. The correct ids are 1, 3, and 4. Without parentheses, AND binds first, so ids 2 and 6 from department 1 also pass.',
+    `SELECT id, salary
+FROM employees
+WHERE (department_id = 1 OR department_id = 2)
+  AND salary >= 55000
+ORDER BY id;`,
+    'Follow-up: Rewrite the department condition with IN (1, 2). To return just the unique departments, select DISTINCT department_id and sort by department_id.'),
+  mockCard('3 min. A game agent learns through rewards. Explain state, action, and reward. How would you check whether it learned a better policy?',
+    'A state describes the situation, an action is a choice available to the agent, and a reward is feedback after it acts. In a tabular approach, the learned values estimate expected future return for state-action pairs. Compare the trained policy with a simple baseline on fresh runs under comparable conditions.',
+    undefined,
+    'Follow-up: Pick a concrete game state and action, then say what gets rewarded. Use a measure such as success rate or average return across several attempts. Explain which result you did or did not measure in your actual project.'),
+  mockCard('3 min. Show one row from a public report as an HTML table. Give it a caption, column headers, and a keyboard-accessible link to the source.',
+    'Use a caption to name the table, th with scope="col" for column headers, td for values, and an anchor with descriptive link text. The source link should work with keyboard focus.',
+    `<table>
+  <caption>Published reports</caption>
+  <thead>
+    <tr>
+      <th scope="col">Year</th>
+      <th scope="col">Source</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2025</td>
+      <td><a href="/reports/2025">Read the 2025 report</a></td>
+    </tr>
+  </tbody>
+</table>`,
+    'Follow-up: If a control updates the current table in place, use a button. If it opens another resource, use a link.'),
+  mockCard('4 min. A nightly Python import loses its connection after writing half a batch. Users still need yesterday’s dashboard. What do you do?',
+    'Keep serving the last verified batch and show its date. Retry a transient failure with a limit. Stage the new batch, validate it, and publish it as one unit. Use stable keys or a batch identifier so repeating the job cannot double the data.',
+    undefined,
+    'Follow-up: Force a failure halfway through and rerun the same input. Check that the stable output remains visible during the failure, then verify the completed import has one copy of each record. Name the signal that tells you the job failed.'),
+  mockCard('4 min. An AI tool extracts conflicting values from two reports. How would you decide what to publish?',
+    'Inspect the original passages. Check whether the reports use the same definition, unit, period, and population, and whether a later release revised the number. Preserve both sources. Publish a qualified value if you can explain the choice, or show the disagreement if it remains unresolved.',
+    undefined,
+    'Follow-up: Build a small reviewed set with a clean match, a different unit, and a genuine disagreement. Check both the extracted number and its cited passage. Use deterministic parsing for a stable table if it gives more reliable results.'),
 ];

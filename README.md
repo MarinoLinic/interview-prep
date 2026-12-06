@@ -29,6 +29,7 @@ Open **AI and Data** from the main topic bar.
 
 - **Interview cards** cover Python, SQL, generative AI, and screening questions drawn from two past interviews. The prompts are paraphrased and the examples use practice data.
 - **Practice cases** cover new follow-ups on Python edge cases, SQL joins, HTML basics, cloud deployment, data pipelines, AI evaluation, and teamwork.
+- **Mock round**, under Practice cases, is a 25-minute rehearsal with seven prompts. Work through them in order and reveal each answer after attempting it. Open the SQL lab's Free Mode in a second tab to check the query.
 - **SQL lab** has seven runnable exercises on a separate in-memory employees and departments database. The lab checks the returned rows and columns. The original SQL Simulator still uses its customer and order examples.
 
 Start with pairwise sums and counting evens. Say the loop, condition, and result aloud before revealing the example. Next, run the filtering, sorting, pattern, grouping, and join exercises. Use the screening and teamwork cards to prepare one real project story you can explain in under a minute. End with a practice case you have not seen before and name one test for your proposed solution.
@@ -36,6 +37,8 @@ Start with pairwise sums and counting evens. Say the loop, condition, and result
 ![AI and Data interview cards](docs/screenshots/ai-data-interview.png)
 
 ![AI and Data practice cases on a phone](docs/screenshots/ai-data-practice-mobile.png)
+
+![AI and Data mock round](docs/screenshots/ai-data-mock-round.png)
 
 ![AI and Data SQL lab](docs/screenshots/ai-data-sql.png)
 

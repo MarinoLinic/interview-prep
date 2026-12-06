@@ -223,6 +223,10 @@ export default function Flashcards({ data = [], syntaxMode = 'sql', storagePrefi
                 const useLinq = syntaxMode === 'linq' && card.linqAnswer;
                 const answer = useLinq ? card.linqAnswer : card.answer;
                 const example = useLinq ? card.linqExample : card.example;
+                const detail = card.followUp ?? card.readMore;
+                const detailToggle = card.followUp
+                  ? (showReadMore ? 'Hide follow-up' : 'Show follow-up')
+                  : (showReadMore ? 'Hide explanation' : 'Explain like I\'m a beginner');
                 const codeColor = useLinq ? 'text-purple-300' : 'text-emerald-300';
                 const codeBg = useLinq ? 'bg-purple-950/50 border-purple-800/50' : 'bg-gray-900 border-gray-700';
                 return (
@@ -261,20 +265,21 @@ export default function Flashcards({ data = [], syntaxMode = 'sql', storagePrefi
                         </button>
                       </div>
                     )}
-                    {card.readMore && (
+                    {detail && (
                       <div className="mt-4">
                         <button
                           onClick={(e) => { e.stopPropagation(); setShowReadMore(!showReadMore); }}
+                          aria-expanded={showReadMore}
                           className="flex items-center gap-1.5 text-sm text-blue-400 hover:text-blue-300 transition-colors cursor-pointer"
                         >
                           <BookOpen size={14} />
-                          {showReadMore ? 'Hide explanation' : 'Explain like I\'m a beginner'}
+                          {detailToggle}
                         </button>
                         {showReadMore && (
                           <div className="relative group/readmore mt-3 p-4 pr-10 bg-blue-950/30 border border-blue-900/40 rounded-lg text-sm text-gray-300 leading-relaxed whitespace-pre-wrap">
-                            {card.readMore}
+                            {detail}
                             <button
-                              onClick={(e) => { e.stopPropagation(); handleCopy(card.readMore); }}
+                              onClick={(e) => { e.stopPropagation(); handleCopy(detail); }}
                               className="absolute top-2 right-2 p-1.5 rounded-md bg-gray-700/80 hover:bg-gray-600 text-gray-300 opacity-0 group-hover/readmore:opacity-100 transition-opacity cursor-pointer"
                               title="Copy explanation"
                             >
