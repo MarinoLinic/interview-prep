@@ -27,10 +27,10 @@ Browser local storage retains selected tabs, syntax mode and deck state. The sim
 
 Open **AI and Data** from the main topic bar.
 
-- **Interview cards** cover Python, SQL, generative AI, and screening questions drawn from two past interviews. The prompts are paraphrased and the examples use practice data.
-- **Practice cases** cover new follow-ups on Python edge cases, SQL joins, HTML basics, cloud deployment, data pipelines, AI evaluation, and teamwork.
-- **Mock round**, under Practice cases, is a 25-minute rehearsal with seven prompts. Work through them in order and reveal each answer after attempting it. Open the SQL lab's Free Mode in a second tab to check the query.
-- **SQL lab** has seven runnable exercises on a separate in-memory employees and departments database. The lab checks the returned rows and columns. The original SQL Simulator still uses its customer and order examples.
+- **Interview cards** (29) cover Python, SQL, generative AI, and screening questions drawn from two past interviews. The prompts are paraphrased and the examples use practice data.
+- **Practice cases** (48) cover Python core concepts/edge cases and dictation patterns, SQL execution order/joins/keys/indexes/`NULL` traps, HTML semantics/accessibility, cloud deployment, data pipelines, AI evaluation, REST APIs, Git, teamwork, and the Mock round.
+- **Mock round** (8 prompts, ~30 min), under Practice cases, starts with a cold Python dictation drill and steps through project walkthrough, `unique_evens`, SQL `AND`/`OR`, RL Q-table, HTML table, pipeline recovery, and conflicting AI extractions. Open the SQL lab's Free Mode in a second tab to check queries.
+- **SQL lab** has 13 runnable exercises on a separate in-memory employees and departments database covering filtering, `AND`/`OR`, `IN`/`BETWEEN`, sorting, `LIKE`, `DISTINCT`, `COUNT(*)` vs `COUNT(col)`, `LIMIT`/ties, `GROUP BY`/`HAVING`, `LEFT JOIN` with filters in `ON`, and `JOIN` + `HAVING` + `AVG`. The lab checks the returned rows and columns. The original SQL Simulator still uses its customer and order examples.
 
 Start with pairwise sums and counting evens. Say the loop, condition, and result aloud before revealing the example. Next, run the filtering, sorting, pattern, grouping, and join exercises. Use the screening and teamwork cards to prepare one real project story you can explain in under a minute. End with a practice case you have not seen before and name one test for your proposed solution.
 

@@ -55,7 +55,8 @@ readings.append(8)`,
     'Objects have types at runtime. A name can refer to an integer now and to a string later. Ordinary type annotations help tools and readers, but Python does not enforce them by itself at runtime.',
     `value = 7
 value = "seven"
-print(type(value))  # <class 'str'>`),
+print(type(value))  # <class 'str'>`,
+    'Python is also strongly typed: incompatible types do not auto-convert, so 3 + "4" raises TypeError. Compatible numeric types still promote, so 3 + 4.0 returns 7.0.'),
   card('Python', 'How do lists and dictionaries differ? Can a list contain mixed types?',
     'A list is indexed by position. A dictionary maps keys to values. Lists can contain objects of different types. Use a list for a sequence of records and a dictionary for the named fields in one record.',
     `values = [42, "hello", None]
@@ -125,7 +126,7 @@ WHERE last_name LIKE '_e%';`),
   card('AI', 'What is generative AI?',
     'Generative AI uses patterns learned from data to produce content from inputs. For example, a language model can generate text or suggest code. Check facts against sources and run proposed code against examples.',
     undefined,
-    'Give one real example. Describe the request, what the model produced, and how you checked it.'),
+    'Contrast with traditional ML: both learn from training data. Traditional ML predicts labels or numbers (e.g., spam or price), while generative AI produces new content and does not learn by itself during normal inference. Give one real example: request, output, and how you checked it.'),
   card('AI', 'Which language models have you used, and which task suited each?',
     'Name two models you have used. Pick one real task, explain what you gave the model, and describe how you judged the result. For a coding task, mention the expected behavior and a test that could catch a mistake.'),
   card('AI', 'When would you use a different model for a coding task?',
@@ -181,6 +182,41 @@ counts = {}
 for department in departments:
     counts[department] = counts.get(department, 0) + 1
 assert counts == {"Support": 2, "Engineering": 1}`),
+  card('Python', 'Compare list, tuple, dict, and set. What does "ordered" mean?',
+    'Lists are ordered and mutable; tuples are ordered and immutable; dicts are insertion-ordered and mutable (unique keys to values); sets are unordered and mutable (unique items, empty set is set()). Ordered means positions are preserved, not sorted.',
+    `items = [5, 2, 5]          # ordered, mutable, dupes OK
+pair = (5, 2)              # ordered, immutable, dupes OK
+ages = {"Ana": 30}         # insertion-ordered, O(1) key lookup
+unique = {5, 2}            # unordered, O(1) membership (x in unique)`,
+    'Lists take O(n) time for membership checks (x in items); sets and dict keys take expected O(1) time. An unchanged set may print in the same order during one run, but Python does not guarantee set order.'),
+  card('Python', 'Which Python types are mutable or immutable, and why can\'t a list be a dict key?',
+    'Mutable types change in place: list, dict, set. Immutable types cannot change after creation: int, float, str, bool, tuple. Dict keys and set items must be hashable; a mutable list could change after insertion and break its hash.',
+    `good = {(1, 2): "point"}    # tuple of ints is hashable
+nested = ([1], 2)           # nested list can still mutate!
+nested[0].append(99)        # allowed; nested itself is unhashable`,
+    'A tuple is hashable only when all of its elements are hashable. Reassigning an immutable name (x = 3; x = 4) binds it to a new object rather than mutating 3.'),
+  card('Python', 'What is the difference between == and is? How should you check for None?',
+    '== checks value equality (matching contents). is checks object identity (exact same object in memory). Always compare against None with x is None or x is not None.',
+    `a = [1]
+b = [1]
+print(a == b)     # True (same value)
+print(a is b)     # False (different objects in memory)
+print(a is None)  # False`),
+  card('Python', 'What is finally for in try/except/finally, and why catch specific exceptions?',
+    'Catch the specific exception you expect (such as ValueError) so unrelated bugs are not silently swallowed. The finally block always runs for cleanup (closing files or connections), even if an exception is uncaught and keeps propagating.',
+    `try:
+    value = int("42")
+except ValueError:
+    value = None
+finally:
+    print("cleanup always runs")`),
+  card('Python', 'How do return vs print, list + list, and .append() behave?',
+    'return hands a value back to the caller; print only displays text and returns None. a + b concatenates two lists instead of adding element-wise. .append(x) mutates the list in place and returns None.',
+    `def add_item(items, x):
+    items.append(x)   # mutates in place; returns None
+    return items
+
+print([1, 2] + [3, 4])  # [1, 2, 3, 4] (concatenated)`),
   card('SQL', 'A LEFT JOIN is dropping departments with no active employees. Where might the filter be wrong?',
     'A WHERE filter on the right-side active flag can discard the NULL-extended rows. If every department should survive, put the active filter in ON with the match condition. Count the right-side id to get zero for departments without matches.',
     `SELECT d.id, COUNT(e.id) AS active_count
@@ -200,6 +236,28 @@ LIMIT 3;`),
     `SELECT COUNT(*) AS all_employees,
        COUNT(department_id) AS assigned_employees
 FROM employees;`),
+  card('SQL', 'Compare the written order and logical execution order of a SQL query.',
+    'Written order: SELECT -> FROM -> JOIN -> WHERE -> GROUP BY -> HAVING -> ORDER BY -> LIMIT. Logical order: FROM/JOIN -> WHERE -> GROUP BY -> HAVING -> SELECT -> DISTINCT -> ORDER BY -> LIMIT.',
+    undefined,
+    'Logical order explains why WHERE cannot reference a SELECT alias or an aggregate function like COUNT(*), whereas ORDER BY can.'),
+  card('SQL', 'Customer A has 2 orders and Customer B has 0. How many rows do INNER, LEFT, RIGHT, FULL OUTER, and CROSS JOIN return?',
+    'INNER JOIN returns 2 matched rows. LEFT JOIN (customers on the left) returns 3 rows: A twice plus B with NULL order fields. RIGHT JOIN returns all orders, FULL OUTER keeps unmatched rows on both sides, and CROSS JOIN returns every pair (2 x 2 = 4).',
+    undefined,
+    'Always say "table" and "row", never "column". One left row can expand into multiple result rows when the right table has multiple matches.'),
+  card('SQL', 'What is the difference between a primary key and a foreign key?',
+    'A primary key uniquely identifies each row in its own table and cannot be NULL. A foreign key stores another table\'s primary key to link rows and enforce referential integrity (preventing orphan records).',
+    undefined,
+    'A foreign key can contain duplicate values (one customer, many orders) and can be NULL if the relationship is optional, like an unassigned employee\'s department_id.'),
+  card('SQL', 'What is a database index, and what is the trade-off?',
+    'An index is a separate sorted lookup structure (like a table of contents) that speeds up WHERE, JOIN, and ORDER BY reads. The trade-off is extra storage space and slightly slower INSERT, UPDATE, and DELETE writes because the index must also be updated.',
+    undefined,
+    'Indexes help reads on selective lookup columns and foreign keys; indexing every column rarely pays off on write-heavy tables.'),
+  card('SQL', 'How do IN, BETWEEN, and NULL comparisons behave in WHERE?',
+    'IN (\'HR\', \'Admin\') checks list membership. BETWEEN a AND b is inclusive on both endpoints. Never test NULL with = NULL or != NULL — use IS NULL or IS NOT NULL; SUM, AVG, MIN, and MAX ignore NULL values.',
+    `SELECT id, first_name, salary
+FROM employees
+WHERE department_id IN (1, 3)
+  AND salary BETWEEN 52000 AND 75000;`),
   card('HTML', 'Make an accessible search form with an input and submit button.',
     'Use a form and a visible label whose for attribute matches the input id. Give the input a name so its value is submitted. Use a button with type="submit".',
     `<form action="/search" method="get">
@@ -211,6 +269,13 @@ FROM employees;`),
     'A link navigates to another resource. A button performs an action on the current page or submits a form. A table organizes data with meaningful row and column relationships. Use th for headers and a caption when the table needs a title.'),
   card('HTML', 'A data dashboard shows a chart and filter controls. What should still work with a keyboard?',
     'Each control should be reachable in a sensible order with visible focus and a clear accessible name. Use native buttons and inputs. Give the chart a text summary or a table so the important data is available without pointing at individual marks.'),
+  card('HTML', 'Name core semantic layout tags and explain id vs class.',
+    'Use <header>, <nav>, <main>, <section>, and <footer> to describe page structure for browsers and screen readers instead of wrapping everything in <div>. An id is unique to one element on a page; a class is reusable across many elements.',
+    `<main>
+  <section id="summary" class="panel">
+    <h1>Results</h1>
+  </section>
+</main>`),
   card('Cloud', 'How would you deploy a small Python app that reads a database?',
     'Use a managed app runtime and a managed database to start. Set configuration and secrets in the hosting environment. Run migrations deliberately, check a health endpoint, and collect logs. Explain how you would roll back a bad deployment and restore data from a backup.'),
   card('Cloud', 'When would you use object storage, a relational database, or a queue?',
@@ -229,6 +294,37 @@ FROM employees;`),
     'Retrieve relevant passages at question time and give them to the model as evidence for its answer. The retrieval step can miss the right passage, the sources can disagree, and the model can misread them. Check citation accuracy and allow the system to say when the evidence is insufficient.'),
   card('AI', 'An AI coding agent proposes a change across several files. What do you check before accepting it?',
     'Review the diff for scope, inspect the assumptions and edge cases, and run tests through the normal entry point. Check that the generated change preserves behavior for existing inputs. You should be able to explain and maintain the final code yourself.'),
+  card('AI', 'How does generative AI differ from traditional ML, and does it learn during inference?',
+    'Both learn patterns from training data. Traditional ML predicts a label or number (such as spam vs. not spam or price), whereas generative AI creates new content (text, code, images). It does not learn by itself during normal inference — always verify outputs against sources and tests.'),
+  card('REST APIs', 'What is a REST API, and what does "stateless" mean?',
+    'A REST API is an HTTP interface where clients and servers exchange structured data (usually JSON) using resource URLs and standard HTTP verbs. Stateless means each request carries all authentication and parameters it needs; the server does not rely on stored session state between calls.'),
+  card('REST APIs', 'Compare GET, POST, PUT, PATCH, and DELETE. What does idempotent mean?',
+    'GET reads (safe, idempotent). POST creates or submits data (not guaranteed idempotent). PUT creates or fully replaces the resource at a specific URI (idempotent). PATCH applies a partial update. DELETE removes a resource (idempotent). Idempotent means repeating the same request leaves the same intended state.',
+    undefined,
+    'PUT can create a new resource when nothing exists at that URI yet — do not say PUT can only update. Sending the same PUT twice leaves the same state; sending POST twice can create two records.'),
+  card('REST APIs', 'Explain the essential HTTP status codes, especially 401 vs 403.',
+    '200 OK, 201 Created, 204 No Content. 400 Bad Request (invalid input), 401 Unauthorized (not authenticated or bad token), 403 Forbidden (authenticated but no permission), 404 Not Found, 429 Too Many Requests (rate limit). 500 Internal Server Error.'),
+  card('REST APIs', 'Compare path vs query parameters and name common HTTP request headers.',
+    'A path parameter (/workers/42) identifies one specific resource. Query parameters (/workers?dept=Admin&limit=10) filter, sort, or paginate a collection. Common headers include Content-Type: application/json and Authorization: Bearer <token>.',
+    `GET /workers?dept=Admin&limit=10 HTTP/1.1
+Authorization: Bearer <token>
+Accept: application/json`,
+    'When inspecting undocumented endpoints in DevTools, replicate required headers/params in Python, check status codes, handle 429/5xx retries carefully, and validate parsed JSON fields.'),
+  card('Git', 'Compare Git vs GitHub, the core local workflow, and branches/PRs.',
+    'Git is a distributed local version-control system on your machine. GitHub is a remote hosting platform for backups, Pull Requests, code reviews, and CI. Core cycle: git status -> git diff -> git add -> git commit -m "msg" -> git push.',
+    `git switch -c feat/api-fix
+git status
+git diff
+git add src/client.py
+git commit -m "Handle retry on 429"
+git push -u origin feat/api-fix`,
+    'Open a Pull Request from the feature branch so teammates can review the diff and automated checks can pass before merging into main.'),
+  card('Git', 'Compare git fetch vs git pull, and git merge vs git rebase.',
+    'git fetch downloads remote commits and refs without changing your working branch. git pull runs fetch and then integrates (merge or rebase). merge fast-forwards when linear or creates a merge commit when diverged; rebase replays commits linearly — never rebase a shared branch.'),
+  card('Git', 'How do you resolve a merge conflict, and what is the catch with .gitignore?',
+    'Open each conflicted file, choose or combine the code between <<<<<<<, =======, and >>>>>>> markers, test it, then run git add <file> and git commit (or git rebase --continue). List .env, secrets, .venv/, and node_modules/ in .gitignore — it only ignores untracked files.',
+    undefined,
+    'If a secret or build artifact is already tracked by Git, adding it to .gitignore does not untrack it. Remove it from the index with git rm --cached <file> (and rotate leaked secrets).'),
   card('HR follow-up', 'Describe a team project and explain exactly what you owned.',
     'Use one real example. Briefly explain the shared goal, what you personally implemented or coordinated, how teammates used your work, and what the team delivered. Prepare a demo or other concrete evidence if you can share it.'),
   card('HR follow-up', 'Tell me about a mistake or feedback that changed your approach.',
@@ -236,6 +332,23 @@ FROM employees;`),
   card('HR follow-up', 'Why apply now, and what role would you pursue afterward?',
     'Connect your current skills to one next step. For example, explain how you want to take a local Python pipeline through deployment with a team, then use that experience in a junior data engineering or development role.'),
 
+  mockCard('4 min. Cold Python dictation: planned = [10, 15, 8, 20] and actual = [12, 12, 8, 25]. Return one signed delay per journey and count how many journeys were late. Dictate a function and predict the output.',
+    'Initialize an empty result list and a late counter at zero. Loop through matching pairs, compute actual - planned, append the signed difference, and increment late when delay > 0. Return ([2, -3, 0, 5], 2). Check equal lengths first if mismatches are invalid.',
+    `def delays(planned, actual):
+    if len(planned) != len(actual):
+        raise ValueError("journey counts differ")
+    result = []
+    late = 0
+    for i in range(len(planned)):
+        diff = actual[i] - planned[i]
+        result.append(diff)
+        if diff > 0:
+            late = late + 1
+    return result, late
+
+assert delays([10, 15, 8, 20], [12, 12, 8, 25]) == ([2, -3, 0, 5], 2)
+assert delays([], []) == ([], 0)`,
+    'Follow-up: Rewrite with while i < len(planned): (remember to increment i inside the loop). What changes for 1,000 records? Plain zip stops at the shorter list unless strict=True.'),
   mockCard('2 min. Walk me through one project. Which part did you build yourself, and what did you check before sharing it?',
     'Describe who needed it, one input, what your code or decisions changed, and what the user sees. Identify a specific choice you made and one check you actually ran. If you used AI assistance, name the part it helped with and explain how you reviewed it.',
     undefined,

@@ -5,9 +5,9 @@ import { interviewCards, practiceCards } from '../data/aiDataCards'
 import aiDataSql from '../data/aiDataSql'
 
 const views = [
-  { id: 'interview', label: 'Interview cards' },
-  { id: 'practice', label: 'Practice cases' },
-  { id: 'sql', label: 'SQL lab' },
+  { id: 'interview', label: `Interview cards (${interviewCards.length})` },
+  { id: 'practice', label: `Practice cases (${practiceCards.length})` },
+  { id: 'sql', label: `SQL lab (${aiDataSql.challenges.length})` },
 ]
 
 export default function AiData() {
