@@ -109,7 +109,6 @@ export default function Flashcards({ data = [], syntaxMode = 'sql', storagePrefi
 
   return (
     <div className="max-w-4xl mx-auto p-4">
-      {/* Priority filter — most prominent */}
       {showPriorityFilter && <div className="mb-4">
         <div className="flex flex-wrap items-center gap-2 mb-2">
           <span className="text-gray-400 text-sm font-medium">Show:</span>
@@ -159,7 +158,6 @@ export default function Flashcards({ data = [], syntaxMode = 'sql', storagePrefi
         </p>
       </div>}
 
-      {/* Category filter */}
       <div className="flex flex-wrap gap-2 mb-6">
         {categories.map(cat => (
           <button
@@ -177,7 +175,6 @@ export default function Flashcards({ data = [], syntaxMode = 'sql', storagePrefi
         ))}
       </div>
 
-      {/* Empty state — filters still visible above */}
       {!card && (
         <div className="text-center text-gray-400 py-16 bg-gray-800 rounded-xl border border-gray-700">
           <p className="text-lg mb-2">No cards match these filters.</p>
@@ -187,7 +184,6 @@ export default function Flashcards({ data = [], syntaxMode = 'sql', storagePrefi
         </div>
       )}
 
-      {/* Card + controls — only when there are results */}
       {card && (() => {
         const priorityBadge = card.priority === 'core' ? 'bg-amber-900/60 text-amber-300 border border-amber-700/50'
           : card.priority === 'important' ? 'bg-sky-900/60 text-sky-300 border border-sky-700/50'
@@ -195,7 +191,6 @@ export default function Flashcards({ data = [], syntaxMode = 'sql', storagePrefi
 
         return (
           <>
-            {/* Progress */}
             <div className="flex items-center justify-between mb-4">
               <span className="text-gray-400 text-sm">
                 Card {currentIndex + 1} of {filtered.length}
@@ -210,7 +205,6 @@ export default function Flashcards({ data = [], syntaxMode = 'sql', storagePrefi
               </div>
             </div>
 
-            {/* Card */}
             <div
               className={`bg-gray-800 rounded-xl p-4 sm:p-8 min-h-[250px] sm:min-h-[320px] flex flex-col cursor-pointer select-none border ${
                 card.priority === 'core' ? 'border-amber-800/50' : card.priority === 'important' ? 'border-sky-800/50' : 'border-gray-700'
@@ -300,7 +294,6 @@ export default function Flashcards({ data = [], syntaxMode = 'sql', storagePrefi
               )}
             </div>
 
-            {/* Controls */}
             <div className="flex items-center justify-between mt-6">
               <button
                 data-nav="prev"

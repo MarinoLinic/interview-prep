@@ -62,7 +62,6 @@ export default function SqlSimulator({ syntaxMode = 'sql', dataset = defaultData
 
   const challenge = filtered[currentChallenge];
 
-  // Initialize sql.js
   useEffect(() => {
     let active = true;
     let database;
@@ -91,7 +90,6 @@ export default function SqlSimulator({ syntaxMode = 'sql', dataset = defaultData
     };
   }, [setupSQL, resetCount]);
 
-  // Reset DB
   const resetDb = () => {
     setLoading(true);
     setError(null);
@@ -118,7 +116,6 @@ export default function SqlSimulator({ syntaxMode = 'sql', dataset = defaultData
         });
         setResults({ columns, rows });
 
-        // Validate if in challenge mode
         if (!freeMode && challenge && challenge.validateResult) {
           const isCorrect = challenge.validateResult(rows);
           setPassed(isCorrect);
@@ -190,7 +187,6 @@ export default function SqlSimulator({ syntaxMode = 'sql', dataset = defaultData
 
   return (
     <div className="max-w-6xl mx-auto p-4">
-      {/* Mode toggle */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex gap-2">
           <button
@@ -218,10 +214,8 @@ export default function SqlSimulator({ syntaxMode = 'sql', dataset = defaultData
         </button>
       </div>
 
-      {/* Challenge mode */}
       {!freeMode && (
         <>
-          {/* Category filter */}
           <div className="flex flex-wrap gap-2 mb-4">
             {categories.map(cat => (
               <button
@@ -238,7 +232,6 @@ export default function SqlSimulator({ syntaxMode = 'sql', dataset = defaultData
             ))}
           </div>
 
-          {/* Challenge info */}
           {challenge && (
             <div className="bg-gray-800 border border-gray-700 rounded-xl p-4 sm:p-6 mb-4">
               <div className="flex items-center justify-between mb-2">
@@ -267,7 +260,6 @@ export default function SqlSimulator({ syntaxMode = 'sql', dataset = defaultData
               <h3 className="text-lg font-semibold text-white mb-2">{challenge.title}</h3>
               <p className="text-gray-300">{challenge.description}</p>
 
-              {/* Hint & Solution */}
               <div className="flex gap-2 mt-4">
                 <button
                   onClick={() => setShowHint(!showHint)}
@@ -324,7 +316,6 @@ export default function SqlSimulator({ syntaxMode = 'sql', dataset = defaultData
                 </div>
               )}
 
-              {/* Schema reference (collapsible) */}
               <details className="mt-4">
                 <summary className="text-gray-400 text-xs cursor-pointer hover:text-gray-300 select-none">
                   Available tables & columns
@@ -332,7 +323,6 @@ export default function SqlSimulator({ syntaxMode = 'sql', dataset = defaultData
                 <Schema tables={schema} />
               </details>
 
-              {/* Navigation */}
               <div className="flex justify-between mt-4">
                 <button
                   onClick={() => goToChallenge('prev')}
@@ -352,7 +342,6 @@ export default function SqlSimulator({ syntaxMode = 'sql', dataset = defaultData
         </>
       )}
 
-      {/* Free mode schema info */}
       {freeMode && (
         <div className="bg-gray-800 border border-gray-700 rounded-xl p-4 mb-4">
           <h3 className="text-white font-medium mb-2">Available Tables</h3>
@@ -360,7 +349,6 @@ export default function SqlSimulator({ syntaxMode = 'sql', dataset = defaultData
         </div>
       )}
 
-      {/* LINQ Scratchpad — only shown in LINQ mode */}
       {syntaxMode === 'linq' && (
         <div className="bg-gray-900 border border-purple-800/60 rounded-xl overflow-hidden mb-4">
           <div className="px-4 py-3 bg-purple-950/70 border-b border-purple-800/60">
@@ -395,7 +383,6 @@ export default function SqlSimulator({ syntaxMode = 'sql', dataset = defaultData
         </div>
       )}
 
-      {/* SQL Editor */}
       <div className="bg-gray-900 border border-gray-700 rounded-xl overflow-hidden">
         <div className="flex items-center justify-between px-4 py-2 bg-gray-800 border-b border-gray-700">
           <span className="text-gray-400 text-sm font-medium">
@@ -432,7 +419,6 @@ export default function SqlSimulator({ syntaxMode = 'sql', dataset = defaultData
         </div>
       </div>
 
-      {/* Results */}
       {queryError && (
         <div className="mt-4 bg-red-950 border border-red-800 rounded-xl p-4 flex items-start gap-2">
           <XCircle size={18} className="text-red-400 mt-0.5 shrink-0" />

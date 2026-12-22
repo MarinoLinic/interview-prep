@@ -55,7 +55,6 @@ function App() {
 
   return (
     <div className="min-h-screen bg-gray-900 text-gray-100">
-      {/* Header */}
       <header className="border-b border-gray-800 bg-gray-900/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-4 py-3">
           <div className="flex items-center justify-between mb-3 sm:mb-0">
@@ -63,7 +62,6 @@ function App() {
               Interview Prep
             </h1>
 
-            {/* SQL / LINQ toggle — only show on SQL-related tabs */}
             {(tab === 'sql' || tab === 'simulator') && (
               <button
                 onClick={() => handleSetSyntaxMode(syntaxMode === 'sql' ? 'linq' : 'sql')}
@@ -80,7 +78,6 @@ function App() {
             )}
           </div>
 
-          {/* Tab buttons — scrollable on mobile */}
           <nav aria-label="Study topics" className="flex gap-1.5 overflow-x-auto pb-1 -mb-1 scrollbar-hide">
             {tabs.map(t => {
               const Icon = t.icon
@@ -104,7 +101,6 @@ function App() {
         </div>
       </header>
 
-      {/* Content */}
       <main className="py-6 sm:py-8">
         {tab === 'sql' && <Flashcards data={sqlFlashcards} syntaxMode={syntaxMode} storagePrefix="fc_sql" />}
         {tab === 'ai-data' && (

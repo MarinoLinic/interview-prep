@@ -7,7 +7,6 @@
   animation: fade-in 0.2s ease-out;
 }
 
-/* Hide scrollbar for tab overflow */
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;

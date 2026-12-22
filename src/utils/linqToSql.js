@@ -12,32 +12,18 @@ export function convertLinqToSql(linq) {
 
   let result = null;
 
-  // Pattern: collection.Where(x => x.Prop == value)
   result = result || trySimpleWhere(clean);
-
-  // Pattern: collection.Select(x => new { ... })
   result = result || trySelect(clean);
-
-  // Pattern: source.Join(target, ...) — INNER JOIN
   result = result || tryJoin(clean);
-
-  // Pattern: source.GroupJoin(...).SelectMany(...) — LEFT JOIN
   result = result || tryLeftJoin(clean);
-
-  // Pattern: collection.GroupBy(x => x.Key).Select(g => new { ... })
   result = result || tryGroupBy(clean);
-
-  // Pattern: collection.OrderBy/OrderByDescending + Take/Skip
   result = result || trySortLimit(clean);
-
-  // Pattern: collection.Count/Sum/Average/Min/Max
   result = result || tryAggregate(clean);
 
   return result;
 }
 
 function trySimpleWhere(linq) {
-  // collection.Where(x => x.Prop op value)
   const match = linq.match(/^(\w+)\.Where\(\s*(\w+)\s*=>\s*(.+)\)$/i);
   if (!match) return null;
 
@@ -49,7 +35,6 @@ function trySimpleWhere(linq) {
 }
 
 function trySelect(linq) {
-  // collection.Where(...).Select(...) or just collection.Select(...)
   const whereSelectMatch = linq.match(/^(\w+)\.Where\(\s*(\w+)\s*=>\s*(.+?)\)\.Select\(\s*(\w+)\s*=>\s*new\s*\{(.+)\}\s*\)$/i);
   if (whereSelectMatch) {
     const [, table, wParam, condition, sParam, fields] = whereSelectMatch;
@@ -69,7 +54,6 @@ function trySelect(linq) {
 }
 
 function tryJoin(linq) {
-  // source.Join(target, outer => outer.Key, inner => inner.FK, (o, i) => new { ... })
   const match = linq.match(/^(\w+)\.Join\(\s*(\w+)\s*,\s*(\w+)\s*=>\s*\3\.(\w+)\s*,\s*(\w+)\s*=>\s*\5\.(\w+)\s*,\s*\(\s*(\w+)\s*,\s*(\w+)\s*\)\s*=>\s*new\s*\{(.+)\}\s*\)$/i);
   if (!match) return null;
 
@@ -79,12 +63,10 @@ function tryJoin(linq) {
 }
 
 function tryLeftJoin(linq) {
-  // source.GroupJoin(target, ...).SelectMany(...)
   const match = linq.match(/^(\w+)\.GroupJoin\(\s*(\w+)\s*,\s*(\w+)\s*=>\s*\3\.(\w+)\s*,\s*(\w+)\s*=>\s*\5\.(\w+)/i);
   if (!match) return null;
 
   const [, source, target, , outerKey, , innerKey] = match;
-  // Extract final projection if possible
   const projMatch = linq.match(/=>\s*new\s*\{([^}]+)\}\s*\)\s*$/);
   const columns = projMatch ? convertGenericFields(projMatch[1], source, target) : `${source}.*, ${target}.*`;
 
@@ -105,7 +87,6 @@ function tryGroupBy(linq) {
   }
   sql += `\nGROUP BY ${groupCol}`;
 
-  // Check for HAVING (.Where after GroupBy+Select)
   const havingMatch = linq.match(/\)\.Where\(\s*\w+\s*=>\s*\w+\.(\w+)\s*(>|<|>=|<=|==|!=)\s*(\d+)\s*\)/);
   if (havingMatch) {
     const [, prop, op, val] = havingMatch;
@@ -113,7 +94,6 @@ function tryGroupBy(linq) {
     sql += `\nHAVING ${camelToSnake(prop)} ${sqlOp} ${val}`;
   }
 
-  // Check for OrderBy/Take
   const orderMatch = linq.match(/\.OrderByDescending\(\s*\w+\s*=>\s*\w+\.(\w+)\s*\)/);
   if (orderMatch) {
     sql += `\nORDER BY ${camelToSnake(orderMatch[1])} DESC`;
@@ -156,8 +136,6 @@ function tryAggregate(linq) {
   return `SELECT ${sqlFunc}(${col})\nFROM ${table};`;
 }
 
-// --- Helpers ---
-
 function convertCondition(condition, param, table) {
   let sql = condition
     .replace(new RegExp(`${param}\\.`, 'g'), `${table}.`)
@@ -167,7 +145,6 @@ function convertCondition(condition, param, table) {
     .replace(/\|\|/g, 'OR')
     .replace(/"/g, "'");
 
-  // Convert property names to snake_case
   sql = sql.replace(new RegExp(`${table}\\.([A-Z]\\w*)`, 'g'), (_, prop) => `${table}.${camelToSnake(prop)}`);
   return sql;
 }
@@ -201,11 +178,8 @@ function convertGroupFields(fields, gParam, table) {
     if (aliasMatch) {
       const [, alias, expr] = aliasMatch;
       let sqlExpr = expr.trim();
-      // g.Key
       if (sqlExpr === `${gParam}.Key`) return `${table}.${camelToSnake(alias)}`;
-      // g.Count()
       if (sqlExpr.match(/\.Count\(\)/)) return `COUNT(*) AS ${camelToSnake(alias)}`;
-      // g.Sum(x => x.Prop)
       const sumMatch = sqlExpr.match(/\.Sum\(\s*\w+\s*=>\s*\w+\.(\w+)\s*\)/);
       if (sumMatch) return `SUM(${table}.${camelToSnake(sumMatch[1])}) AS ${camelToSnake(alias)}`;
       const avgMatch = sqlExpr.match(/\.Average\(\s*\w+\s*=>\s*\w+\.(\w+)\s*\)/);
@@ -220,7 +194,6 @@ function convertGroupFields(fields, gParam, table) {
 function convertGenericFields(fields, source, target) {
   return fields.split(',').map(f => {
     f = f.trim();
-    // temp.customer.Name → source.name
     const dotMatch = f.match(/\w+\.(\w+)\.(\w+)/);
     if (dotMatch) {
       const tbl = dotMatch[1] === source || dotMatch[1].toLowerCase().startsWith(source.slice(0, 4)) ? source : target;
